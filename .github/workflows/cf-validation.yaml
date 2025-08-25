@@ -1,0 +1,10 @@
+name: Cloudformation Validation
+on:
+  pull_request:
+    branches:
+      - master
+jobs:
+  cloudformation-validation:
+    name: Validate CF Template
+    uses: nice-cxone/github-actions-shared/.github/workflows/run-cfn-lint.yaml@master
+    secrets: inherit

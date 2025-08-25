@@ -1,0 +1,98 @@
+#jinja2:lstrip_blocks:False,trim_blocks:False
+---
+Transform: 'AWS::LanguageExtensions'
+AWSTemplateFormatVersion: "2010-09-09"
+Description: {{function_description}}, revision={{revision}}
+
+Parameters:
+  EnvironmentType:
+    Description: agent log fragment lambda environment
+    Type: String
+    Default: {{stack_prefix}}
+  
+  SourceCodeBucket:
+    Description: S3 bucket with lambda source code
+    Type: String
+    Default: {{cf_bucket}}
+
+  UptimeRoleArn:
+    Description: ARN of the role to be used by the Lambda function
+    Type: 'AWS::SSM::Parameter::Value<String>'
+    Default: /{{profile}}/uptime/role/arn
+  
+    
+Resources:
+  UptimeByServiceFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName:   "UptimeByServiceFunction"
+      Description:    "{{function_description}}"
+      Handler:        app/app.handler
+      Runtime:        nodejs20.x
+      Timeout:        300
+      MemorySize:     128
+      Role: !Ref UptimeRoleArn
+      Environment:
+        Variables:
+          Bucket:               {{Bucket}}
+
+      Code:
+        S3Bucket: !Ref SourceCodeBucket
+        S3Key:    "{{s3_directory}}/{{lambda_archive}}"
+      Tags:
+        - Key: Product
+          Value: {{product_tag}}
+        - Key: Service
+          Value: {{service_tag}}
+        - Key: ApplicationOwner
+          Value: {{application_owner_tag}}
+        - Key: InfrastructureOwner
+          Value: {{infrastructure_owner_tag}}
+
+  ErrorRateAlarmUptimeByService:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ErrorRateAlarmUptimeByService
+      ComparisonOperator: GreaterThanThreshold
+      EvaluationPeriods: 1
+      MetricName: Errors
+      Namespace: AWS/Lambda
+      Period: 60
+      Statistic: Sum
+      Threshold: 1
+      AlarmDescription: Alarm when the Lambda function error rate exceeds 1
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref UptimeByServiceFunction
+
+  DurationAlarmUptimeByService:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: DurationAlarmUptimeByService
+      ComparisonOperator: GreaterThanThreshold
+      EvaluationPeriods: 1
+      MetricName: Duration
+      Namespace: AWS/Lambda
+      Period: 60
+      Statistic: Average
+      Threshold: 120000
+      AlarmDescription: Alarm when the Lambda function duration exceeds 2 minutes
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref UptimeByServiceFunction
+
+  IteratorAgeAlarmUptimeByService:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: IteratorAgeAlarmUptimeByService
+      ComparisonOperator: GreaterThanThreshold
+      EvaluationPeriods: 1
+      MetricName: IteratorAge
+      Namespace: AWS/Lambda
+      Period: 60
+      Statistic: Maximum
+      Threshold: 60000
+      AlarmDescription: Alarm when the Lambda function iterator age exceeds 60 seconds
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref UptimeByServiceFunction

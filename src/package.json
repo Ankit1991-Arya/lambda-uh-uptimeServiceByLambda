@@ -1,0 +1,42 @@
+{
+  "name": "lambda-uh-uptimeServiceByLambda",
+  "version": "0.0.1",
+  "description": "This will fetch data from s3 and calculate uptime",
+  "main": "app/app.js",
+  "scripts": {
+    "test": "jenkins-mocha --reporter mocha-sonarqube-reporter tests/*.js --reporter-options output=artifacts/test/xunit.xml --timeout 30000",
+    "test:local": "mocha tests/*.js",
+    "integration-test": "jenkins-mocha integrationTest/app.integrationTest.js --timeout 500000 | node ./node_modules/lambda-common-integration-test-utils/createXrayJiraReport.js  \"UH\" \"UH-26599\" \"Dev\"",
+    "test-with-coverage": "nyc --timeout 100000 --reporter=html mocha tests/*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nice-cxone/lambda-uh-uptimeServiceByLambda.git"
+  },
+  "author": "UH",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nice-cxone/lambda-uh-uptimeServiceByLambda/issues"
+  },
+  "homepage": "https://github.com/nice-cxone/lambda-uh-uptimeServiceByLambda#readme",
+  "dependencies": {
+    "aws-sdk": "^2.189.0",
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "moment": "^2.29.1"
+  },
+  "devDependencies": {
+    "jenkins-mocha": "^11.0.0",
+    "lambda-tester": "^4.0.1",
+    "lambda-common-integration-test-utils": "1.135.0",
+    "mocha-sonarqube-reporter": "1.0.2",
+    "aws-sdk-mock": "^1.7.0",
+    "chai": "^4.2.0",
+    "mocha": "^8.2.1",
+    "nock": "^13.0.4",
+    "nyc": "^15.1.0",
+    "rewire": "^5.0.0",
+    "sinon": "^9.2.1",
+    "sinon-chai": "^3.5.0"
+  }
+}

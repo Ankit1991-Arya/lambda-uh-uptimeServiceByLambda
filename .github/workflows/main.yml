@@ -1,0 +1,14 @@
+name: GitHub Actions Pre Checks
+
+on:
+  pull_request:
+    branches: [ master ]
+
+  # A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  jira-id-validate:
+      name: jira id validate
+      uses: nice-cxone/github-actions-shared/.github/workflows/validate-jira-id.yaml@master
+      secrets: inherit
+  execute_npm_unit_tests:
+    uses: nice-cxone/github-actions-shared/.github/workflows/node_build_and_unit_tests.yml@master
